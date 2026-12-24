@@ -10,3 +10,8 @@ services:
       - ./data:/data
     environment:
       CSH_DATA_DIR: /data
+      # Optional: log in with an OpenID Connect provider (see README.md).
+      # CSH_OIDC_ISSUER: https://id.example.com
+      # CSH_OIDC_CLIENT_ID: crossstitchhelper
+      # CSH_OIDC_CLIENT_SECRET: ...
+      # CSH_OIDC_NAME: Authentik

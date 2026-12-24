@@ -6,6 +6,7 @@ import {
   deleteUser,
   listUsers,
   translateApiError,
+  unlinkUser,
   updateUser,
   type ApiAdminUser,
   type ApiRole,
@@ -213,6 +214,14 @@ export function ProfilesPanel() {
       await reload();
     });
 
+  const unlink = (user: ApiAdminUser): void => {
+    if (!window.confirm(t("profiles.unlinkConfirm", { name: user.first_name }))) return;
+    run(async () => {
+      await unlinkUser(user.id);
+      await reload();
+    });
+  };
+
   const remove = (user: ApiAdminUser): void => {
     if (!window.confirm(t("profiles.deleteConfirm", { name: user.first_name, count: user.pattern_count }))) {
       return;
@@ -285,6 +294,7 @@ export function ProfilesPanel() {
                     {user.role === "admin" ? t("account.role.admin") : t("account.role.user")}
                     {" · "}
                     {t("profiles.patternCount", { count: user.pattern_count })}
+                    {user.oidc_linked && ` · ${t("profiles.linked")}`}
                   </span>
                   <span
                     className="text-muted"
@@ -300,6 +310,18 @@ export function ProfilesPanel() {
                 </div>
               </div>
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 4 }}>
+                {user.oidc_linked && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ minHeight: 40 }}
+                    aria-label={t("profiles.unlinkLabel", { name: user.first_name })}
+                    disabled={busy}
+                    onClick={() => unlink(user)}
+                  >
+                    {t("profiles.unlink")}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn-ghost"

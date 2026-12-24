@@ -12,9 +12,9 @@ What is delegated, and what is not:
   an HttpOnly cookie, never a JWT and never anything script-readable: on an
   iPhone home-screen PWA, script-writable storage is purged after a week of
   inactivity, while a server-set HttpOnly cookie is kept.
-- **OpenID Connect (later)** will go through Authlib's client and end in the
-  same `open_session` call as the password login — nothing here assumes a
-  password exists.
+- **OpenID Connect** (`app/oidc.py`, issue #94) ends in the same
+  `open_session` call as the password login: one kind of session, whichever
+  way it was opened.
 
 Cross-site request forgery: the cookie is ``SameSite=Lax`` (no cross-site
 POST carries it), and every state-changing request authenticated by that

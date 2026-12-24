@@ -415,9 +415,15 @@ class User(Base):
     lists profiles by first name and asks only for the password. Passwords
     are hashed with Argon2id by `pwdlib` (`app/auth.py`), never stored or
     logged in clear.
+
+    ``oidc_issuer`` and ``oidc_subject`` link the profile to an account of an
+    OpenID Connect provider (issue #94, `app/oidc.py`): the pair the provider
+    guarantees never to reuse, unlike an email address. The issuer is part of
+    it so that changing provider cannot give one person another's profile.
     """
 
     __tablename__ = "users"
+    __table_args__ = (UniqueConstraint("oidc_issuer", "oidc_subject"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     email: Mapped[str] = mapped_column(String(254), nullable=False, unique=True)
@@ -425,6 +431,8 @@ class User(Base):
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     role: Mapped[str] = mapped_column(String(16), nullable=False, default="user")
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    oidc_issuer: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    oidc_subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         UtcDateTime, nullable=False, default=_utcnow
     )

@@ -2,21 +2,31 @@ import { useState, type FormEvent } from "react";
 
 import { Avatar } from "../components/Avatar";
 import { useT } from "../i18n";
-import { translateApiError, type ApiProfileCard } from "../lib/api";
+import { ApiError, OIDC_LOGIN_URL, translateApiError, type ApiProfileCard } from "../lib/api";
 import { useAuth } from "../state/auth";
 
 interface LoginScreenProps {
   profiles: ApiProfileCard[];
   /** The profile last used on this device, picked in advance. */
   preferredId: string | null;
+  /** The OpenID Connect provider's name; null if none is configured. */
+  oidcName: string | null;
+  /** Why the login through that provider just failed. */
+  errorCode: string | null;
 }
 
 /**
  * "Who's stitching?" (Lot 10, issue #77): one tile per profile, then that
  * profile's password. Profiles are created by an admin only — there is no
- * "add a profile" tile.
+ * "add a profile" tile. With an OpenID Connect provider (issue #94), a link
+ * leads to it: the account decides the profile, so none has to be picked.
  */
-export function LoginScreen({ profiles, preferredId }: LoginScreenProps) {
+export function LoginScreen({
+  profiles,
+  preferredId,
+  oidcName,
+  errorCode,
+}: LoginScreenProps) {
   const t = useT();
   const { logIn } = useAuth();
   const initial =
@@ -90,6 +100,21 @@ export function LoginScreen({ profiles, preferredId }: LoginScreenProps) {
             {t("auth.who.submit")}
           </button>
         </form>
+      )}
+
+      {(oidcName !== null || errorCode !== null) && (
+        <div className="auth-card">
+          {errorCode !== null && (
+            <div role="alert" className="form-error">
+              {translateApiError(t, new ApiError(0, errorCode))}
+            </div>
+          )}
+          {oidcName !== null && (
+            <a href={OIDC_LOGIN_URL} className="btn btn-secondary btn-block" style={{ minHeight: 52 }}>
+              {t("auth.oidc.submit", { name: oidcName })}
+            </a>
+          )}
+        </div>
       )}
     </main>
   );

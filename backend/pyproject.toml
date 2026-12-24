@@ -20,6 +20,10 @@ dependencies = [
     "pwdlib[argon2]>=0.3",
     # HTTP client to a paired instance (Lot 11b, `app/federation.py`).
     "httpx>=0.27",
+    # OpenID Connect login (issue #94, `app/oidc.py`): validates the
+    # provider's identity token (`joserfc` checks its signature).
+    "authlib>=1.7",
+    "joserfc>=1.6.8",
 ]
 
 [project.optional-dependencies]
