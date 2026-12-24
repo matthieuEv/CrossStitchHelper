@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { AccountPanel } from "../components/AccountPanel";
+import { DmcTablePanel } from "../components/DmcTablePanel";
 import { FederationPanel } from "../components/FederationPanel";
 import { ProfilesPanel } from "../components/ProfilesPanel";
 import { LANGUAGES, useI18n, type Language } from "../i18n";
@@ -24,7 +25,7 @@ import { useCurrentUser } from "../state/auth";
  * rather than duplicating a separate server-side deletion logic for the same
  * result. Format version 1 on purpose: a document from before profiles
  * (Lot 10) leaves the profiles in place — clearing the data must not lock
- * everyone out. */
+ * everyone out — and the admins' DMC shades too (issue #99). */
 const EMPTY_BACKUP_DOCUMENT = JSON.stringify({
   format: "csh-backup",
   format_version: 1,
@@ -199,6 +200,7 @@ export function SettingsScreen({ version }: SettingsScreenProps) {
         <AccountPanel />
         {isAdmin && <ProfilesPanel />}
         {isAdmin && <FederationPanel />}
+        {isAdmin && <DmcTablePanel />}
 
         <section className="panel">
           <div>
