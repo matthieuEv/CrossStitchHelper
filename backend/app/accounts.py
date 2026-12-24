@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.auth import end_sessions, hash_password
 from app.http import api_error
 from app.models import ImportJob, Pattern, User
+from app.oidc import Identity, OidcError
 
 ROLES = ("admin", "user")
 
@@ -145,6 +146,44 @@ def set_password(
     them after an admin reset, every one but the current device's after a
     change made by the profile itself (`keep_token`)."""
     user.password_hash = hash_password(password)
+    end_sessions(session, user.id, keep_token=keep_token)
+
+
+def profile_for_identity(session: Session, identity: Identity) -> User:
+    """The profile an OpenID Connect login opens (issue #94).
+
+    A linked account always opens its profile, whatever its email address has
+    become. The first time, the address decides — only if the provider vouches
+    for it: otherwise anyone could type someone else's there and enter their
+    profile. Nobody is ever added this way: profiles are created by an admin.
+    """
+    linked = session.execute(
+        select(User).where(
+            User.oidc_issuer == identity.issuer, User.oidc_subject == identity.subject
+        )
+    ).scalar_one_or_none()
+    if linked is not None:
+        return linked
+    if identity.email is None or not identity.email_verified:
+        raise OidcError("oidc_email_unverified")
+    user = session.execute(
+        select(User).where(User.email == normalise_email(identity.email))
+    ).scalar_one_or_none()
+    if user is None:
+        raise OidcError("oidc_unknown_account")
+    # A link to a former provider is dead: it gives way to the new one.
+    if user.oidc_issuer == identity.issuer:
+        raise OidcError("oidc_already_linked")
+    user.oidc_issuer = identity.issuer
+    user.oidc_subject = identity.subject
+    return user
+
+
+def unlink_identity(session: Session, user: User, *, keep_token: str | None = None) -> None:
+    """Forget a profile's provider account and end the profile's sessions,
+    like a password reset: the reason to unlink is the wrong person's account."""
+    user.oidc_issuer = None
+    user.oidc_subject = None
     end_sessions(session, user.id, keep_token=keep_token)
 
 
