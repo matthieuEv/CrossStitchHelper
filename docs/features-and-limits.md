@@ -41,6 +41,7 @@
 - Several profiles on one instance, each with its own private library and progress: nobody sees the patterns of another profile.
 - "Who's stitching?" on opening the app: pick your profile, enter your password — on a shared iPad, switching person takes two taps.
 - An administrator adds the people (with an initial password they choose), edits them, resets a forgotten password, removes them. There is always at least one administrator.
+- If you already have a login service (Authentik, Keycloak, Authelia, Google… anything speaking OpenID Connect), the login screen can offer it next to the password. It opens the profile that has the same verified email address; it never creates one.
 
 ### Share patterns within the group
 
