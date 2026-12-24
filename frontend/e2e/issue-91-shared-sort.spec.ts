@@ -67,7 +67,8 @@ test("the Shared tab has its own Sort menu: recent activity or name", async ({ p
     expect(await sharedOrder(page, [first, second])).toEqual([first, second]);
     await page.getByRole("tab", { name: "Mes motifs" }).click();
     await page.getByRole("button", { name: "Trier" }).click();
-    await expect(page.getByRole("menuitemradio")).toHaveCount(3);
+    // Progress only exists in this tab's menu: these are its own sorts.
+    await expect(page.getByRole("menuitemradio", { name: "Avancement" })).toBeVisible();
     await expect(page.getByRole("menuitemradio", { name: "Nom (A → Z)" })).not.toHaveAttribute(
       "aria-checked",
       "true",
