@@ -20,7 +20,7 @@ import type {
   ApiImportStitchEdit,
 } from "../lib/api";
 import { applyFillsLocal, applyStitchEditsLocal, type DetectedLayers } from "../lib/importFills";
-import { backstitchFromApi, frenchKnotFromApi } from "../lib/mappers";
+import { backstitchFromApi, frenchKnotFromApi, topLeftQuarters } from "../lib/mappers";
 import { nearestBackstitchIndex } from "../pattern/specialHitTest";
 import { MAX_CELL, MIN_CELL, panMargin, type GridView } from "../pattern/render";
 import type { PaletteEntry, Pattern } from "../pattern/types";
@@ -166,9 +166,11 @@ export function useImportPainter(
       width: columns,
       height: rows,
       cells: layers.full,
-      // 1/2 and 1/4 stitches, detected and/or painted (issue #41).
+      // 1/2 stitches, detected and/or painted (issue #41); 1/4 stitches
+      // painted per cell, without a corner: top-left (issue #83).
       cellsHalf: layers.half,
-      cellsQuarter: layers.quarter,
+      quarterStitches: topLeftQuarters(layers.quarter, columns),
+      threeQuarterStitches: [],
       // Detected and/or drawn by hand (issue #82).
       backstitch: special.backstitch,
       frenchKnots: special.frenchKnots,

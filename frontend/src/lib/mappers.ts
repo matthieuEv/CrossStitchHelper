@@ -6,6 +6,7 @@ import type {
   ApiGrid,
   ApiImportPaletteEntry,
   ApiImportPreview,
+  ApiPartialStitch,
   ApiPatternDetail,
   ApiProgress,
 } from "./api";
@@ -14,6 +15,7 @@ import type {
   BackstitchSegment,
   FrenchKnot,
   PaletteEntry,
+  PartialStitch,
   Pattern,
   Progress,
   SpecialProgress,
@@ -65,7 +67,9 @@ export function patternFromImportPreview(preview: ApiImportPreview, name: string
     // present, empty when the server sends none — never `undefined` (see
     // `Pattern.cellsHalf`).
     cellsHalf: optionalLayer(preview.layer_half, cellCount),
-    cellsQuarter: optionalLayer(preview.layer_quarter, cellCount),
+    // 1/4 stitches painted per cell, without a corner: top-left (issue #83).
+    quarterStitches: topLeftQuarters(optionalLayer(preview.layer_quarter, cellCount), preview.width),
+    threeQuarterStitches: [],
     // Detected and/or drawn by hand (issue #82).
     backstitch: preview.backstitch.map(backstitchFromApi),
     frenchKnots: preview.french_knots.map(frenchKnotFromApi),
@@ -85,8 +89,6 @@ export function patternFromApi(detail: ApiPatternDetail, grid: ApiGrid): Pattern
   const layer = decodeUint16Layer(base64ToBytes(grid.layer_full));
   const cellCount = grid.width * grid.height;
   const half = grid.layer_half !== null ? decodeUint16Layer(base64ToBytes(grid.layer_half)) : null;
-  const quarter =
-    grid.layer_quarter !== null ? decodeUint16Layer(base64ToBytes(grid.layer_quarter)) : null;
   return {
     id: detail.id,
     name: detail.name,
@@ -97,11 +99,29 @@ export function patternFromApi(detail: ApiPatternDetail, grid: ApiGrid): Pattern
     // Always present (even empty) — see `Pattern.cellsHalf`: rendering and
     // tracking thus never have a "missing layer" special case.
     cellsHalf: half !== null ? Uint8Array.from(half) : new Uint8Array(cellCount),
-    cellsQuarter: quarter !== null ? Uint8Array.from(quarter) : new Uint8Array(cellCount),
+    quarterStitches: grid.quarter_stitches.map(partialStitchFromApi),
+    threeQuarterStitches: grid.three_quarter_stitches.map(partialStitchFromApi),
     backstitch: grid.backstitch.map(backstitchFromApi),
     frenchKnots: grid.french_knots.map(frenchKnotFromApi),
     palette: paletteFromApi(detail),
   };
+}
+
+/** The 1/4 stitches of a per-cell layer (import wizard, issue #41), as
+ * top-left items (issue #83) — where such stitches were always drawn. */
+export function topLeftQuarters(layer: ArrayLike<number>, width: number): PartialStitch[] {
+  const items: PartialStitch[] = [];
+  for (let index = 0; index < layer.length; index++) {
+    const paletteIndex = layer[index]!;
+    if (paletteIndex !== 0) {
+      items.push({ x: index % width, y: Math.floor(index / width), corner: "tl", paletteIndex });
+    }
+  }
+  return items;
+}
+
+function partialStitchFromApi(item: ApiPartialStitch): PartialStitch {
+  return { x: item.x, y: item.y, corner: item.corner, paletteIndex: item.palette_index };
 }
 
 export function progressFromApi(progress: ApiProgress): Progress {
@@ -109,7 +129,7 @@ export function progressFromApi(progress: ApiProgress): Progress {
 }
 
 /**
- * Builds the progress of the four special stitch categories (Lot 8) from
+ * Builds the progress of the special stitch categories (Lot 8) from
  * `GET /grid` (sizes) and `GET /progress` (bitmaps) — separate from
  * `progressFromApi` (full stitch) so as not to change its shape, see
  * `SpecialProgress`.
@@ -118,15 +138,15 @@ export function specialProgressFromApi(grid: ApiGrid, progress: ApiProgress): Sp
   const cellCount = grid.width * grid.height;
   const backstitchCount = grid.backstitch.length;
   const knotCount = grid.french_knots.length;
+  const elements = (bitmap: string | null, count: number): Uint8Array =>
+    bitmap !== null ? unpackBitmap(base64ToBytes(bitmap), count) : new Uint8Array(count);
   return {
     half:
       progress.bitmap_half !== null
         ? unpackBitmap(base64ToBytes(progress.bitmap_half), cellCount)
         : new Uint8Array(cellCount),
-    quarter:
-      progress.bitmap_quarter !== null
-        ? unpackBitmap(base64ToBytes(progress.bitmap_quarter), cellCount)
-        : new Uint8Array(cellCount),
+    quarter: elements(progress.bitmap_quarter, grid.quarter_stitches.length),
+    threeQuarter: elements(progress.bitmap_three_quarter, grid.three_quarter_stitches.length),
     backstitch:
       progress.bitmap_backstitch !== null
         ? unpackBitmap(base64ToBytes(progress.bitmap_backstitch), backstitchCount)
