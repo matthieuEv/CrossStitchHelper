@@ -26,6 +26,7 @@
 
 - Show, for each cell, the colour code (DMC by default) and its symbol.
 - Provide a complete legend of the pattern: all colours used, their name, their code.
+- Suggest DMC codes with their name and colour when filling in a palette. The built-in table is partial: an administrator adds the missing shades, or renames existing ones, for everyone on the instance.
 - Handle the common special stitches: full stitch, half stitch, quarter and three-quarter stitches (each in its own corner of the cell, several in one cell), backstitch, French knot.
 
 ### Provide statistics
@@ -91,6 +92,5 @@ This document is precisely meant to check together whether an important feature 
 - Is a "print" mode needed to output a paper version of the pattern or the legend?
 - Is Android support necessary, or does use remain strictly iPhone/iPad?
 - Should the time actually spent stitching be tracked (a stopwatch), in addition to the completion percentage?
-- Should several thread brands (Anchor, DMC…) be supported, with conversion of codes from one to another?
 
 Feel free to add any other feature you think of while reading this document — this is the cheapest moment to do so.

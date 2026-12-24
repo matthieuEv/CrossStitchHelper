@@ -271,6 +271,11 @@ users (                      -- Lot 10, issue #77
   created_at, updated_at
 )
 
+dmc_shades (                 -- issue #99: added to the built-in DMC chart, or replacing an entry of it
+  code PRIMARY KEY,          -- lower case
+  name, rgb_hex
+)
+
 user_sessions (              -- one row per logged-in device
   id, user_id, token_hash UNIQUE,   -- SHA-256 of the cookie's random token
   created_at, last_seen_at, expires_at, user_agent
@@ -315,7 +320,7 @@ A step-by-step flow, each step automatically pre-filled and editable, with forwa
 
 **Step 6 — Dimensions.** Number of columns and rows proposed automatically, editable. When the PDF states its dimensions plainly (Cafe Brasserie case: "255w x 180h stitches"), that value is proposed first and flagged as such.
 
-**Step 7 — Legend.** Editable table mapping symbol/colour → thread: add a missing entry, fix a code, merge two entries wrongly detected as distinct, choose the brand (DMC by default). Each row shows the detected colour next to the thread's theoretical colour, to make any doubtful match visible.
+**Step 7 — Legend.** Editable table mapping symbol/colour → thread: add a missing entry, fix a code, merge two entries wrongly detected as distinct. DMC is the only thread chart (§13), named read-only on this step. Each row shows the detected colour next to the thread's theoretical colour, to make any doubtful match visible.
 
 **Step 8 — Multiple pages.** Assembly mosaic proposed automatically (from axis numbers and "1/5"-style mentions), rearrangeable by drag-and-drop, with overlap areas visualised.
 
@@ -338,9 +343,11 @@ Overall and per-colour progress (done / remaining / percentage), stitch counts b
 
 ### 7.5 Settings
 
-Default thread brand, default fabric, retention or deletion of source PDFs, light/dark theme, language (French and English), data backup and restore.
+Default fabric, retention or deletion of source PDFs, light/dark theme, language (French and English), data backup and restore.
 
 Since Lot 10: **My account** for every profile (own name, email and password, "switch profile"); **Profile management** for admins (add a profile with an initial password, edit any profile including its role, reset a password, delete a profile and its library). Backup, restore, clearing all data and the daily backup setting act on every profile's data: admins only.
+
+**DMC table** for admins (issue #99): an entry row (code, name, colour) that adds a missing shade or changes an existing one, above the whole chart in its own scroll area, where an added shade can be deleted and a changed one restored.
 
 ---
 
@@ -401,6 +408,8 @@ This library stays strictly local. Community sharing had been considered as an o
 | GET | `/api/patterns/{id}/stats` | Computed statistics |
 | GET | `/api/patterns/{id}/export` | `.cshp` export |
 | GET/POST/DELETE | `/api/recipes` | Recipe library (shared by all profiles; deleting: admins only) |
+| GET | `/api/threads/dmc` | DMC colour chart (code, name, approximate colour), built-in and added shades merged — fills in a palette entry from a typed code in the import wizard |
+| PUT/DELETE | `/api/threads/dmc/{code}` | Admins: add a shade or change one / remove it (a built-in shade gets its original values back) |
 | GET | `/api/auth/status` | Whether the instance still needs its first admin, and the logged-in profile |
 | POST | `/api/auth/setup` | First launch: create the first admin (only while no profile exists) |
 | GET | `/api/auth/profiles` | Login screen: first name, initials and avatar colour of each profile |
@@ -541,7 +550,9 @@ Lots 0 to 3 make up the **usable V1** and should be carried out in one go. Lots 
 | 2026-09-23 | **MIT licence** chosen over AGPL — priority on distribution and adoption for a small project, no identified need to prevent a closed fork. See `LICENSE` at the root. |
 | 2026-09-18 | **Community recipe sharing removed from scope** — mentioned as a possible avenue in §8.7, never a commitment; the intended use does not need it |
 | 2026-09-24 | **All documentation, code comments and docstrings are written in English.** French doc filenames renamed (`docs/specification.md`, `docs/features-and-limits.md`). User-facing strings are unaffected: they stay in i18n, French and English |
+| 2026-10-13 | **DMC is the only thread chart** (issue #38): no brand selector, no per-colour brand, no code conversion between brands. The Palette step says so read-only. Completing the 228-shade DMC table waits for a source whose licence allows redistribution |
 | 2026-10-14 | **Profiles (Lot 10, issue #77)** — the household instance becomes a group of profiles, each with a private library; at least one admin, always. Login delegated where it is risky (`pwdlib`/Argon2id for passwords; Authlib for OpenID Connect later), sessions in a small table of our own: `fastapi-users`, the only library covering user management, requires an asynchronous database layer (the whole backend is synchronous) and is in maintenance mode. Login screen lists the profiles ("Who's stitching?") then asks for the password — profile names are visible to anyone who opens the app, accepted for a household. Deleting a profile deletes its library |
 | 2026-10-14 | **Shared library within an instance (Lot 11a, issue #78)** — reverses the "nothing shared between users" principle of 2026-09-13 for the group of one instance only: sharing is deliberate (a profile shares a pattern), never implicit; a shared pattern belongs to nobody and has no progress — stitching it means copying it; only admins edit or remove it, others ask (removal, or a replacement frozen when proposed); a copy is told when its original is replaced and is never overwritten nor loses its progress (`backend/app/shared.py::update_copy`). Rights reminder shown wherever a pattern is shared. Sharing with a second, paired instance is Lot 11b |
 | 2026-10-14 | **Sharing between two instances (Lot 11b, issue #78)** — every shared pattern has one home instance, the only one that changes it; a subscribed instance keeps a read-only mirror, refreshed by pull (a changes feed: cursor, revision, tombstones), and forwards its users' writes to the home instance. No conflict can arise, and only the host needs to be reachable. Pairing by a one-time invitation code; the host chooses whether the subscriber's admins may moderate. Rejected after research: replication libraries (cr-sqlite has no Python package, Marmot/rqlite need a separate service, Litestream is single-writer, sqlite-sync is not open source), CRDT libraries (overkill for rarely edited, admin-authoritative data), ActivityPub and an embedded OIDC provider (overkill for two trusted peers), Iroh (Python bindings alpha, relays run by a third party by default). Delegated: transport security (HTTPS or the tunnel already used for remote access) and HTTP (`httpx`) |
 | 2026-10-20 | **No schema migrations while in development** — the Alembic chain (0001–0009) is removed; the models are the only description of the schema. At startup the database is compared with a fingerprint of the models and, when they changed, every table is dropped and recreated empty (`backend/app/schema.py`). Losing data on such an update is accepted while the app is only used for development; automatic backups are kept on disk. To revisit before a first stable release |
+| 2026-12-24 | **Admins complete the DMC table themselves (issue #99)** — the built-in chart stays partial (no freely redistributable source, see 2026-10-13); shades added or renamed in Settings belong to the instance, go into its backup and are never sent to a linked one. They only feed the import wizard's code suggestions: automatic detection keeps to the built-in catalogue, measured against the reference fixtures, so that a colour entered by eye cannot silently change what it recognises. DMC only |

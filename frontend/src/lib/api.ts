@@ -311,6 +311,36 @@ function withSignal(signal?: AbortSignal): RequestInit | undefined {
   return signal === undefined ? undefined : { signal };
 }
 
+/** A shade of the DMC colour chart (`GET /api/threads/dmc`, issue #39). */
+export interface ApiThreadShade {
+  code: string;
+  name: string;
+  rgb_hex: string;
+  /** `added` by an admin, or a built-in shade they `changed` (issue #99). */
+  source: "builtin" | "added" | "changed";
+}
+
+/** Admins: add a shade to the instance's chart, or change one (issue #99). */
+export function saveDmcShade(
+  code: string,
+  shade: { name: string; rgb_hex: string },
+): Promise<ApiThreadShade> {
+  return request<ApiThreadShade>(`/threads/dmc/${encodeURIComponent(code)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(shade),
+  });
+}
+
+/** Admins: remove an added shade, or bring a changed one back (issue #99). */
+export function deleteDmcShade(code: string): Promise<void> {
+  return deleteRequest(`/threads/dmc/${encodeURIComponent(code)}`);
+}
+
+export function fetchDmcShades(signal?: AbortSignal): Promise<ApiThreadShade[]> {
+  return request<ApiThreadShade[]>("/threads/dmc", withSignal(signal));
+}
+
 export function fetchPatterns(signal?: AbortSignal): Promise<ApiPatternSummary[]> {
   return request<ApiPatternSummary[]>("/patterns", withSignal(signal));
 }
