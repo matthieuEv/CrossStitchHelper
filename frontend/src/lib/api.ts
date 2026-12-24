@@ -725,11 +725,15 @@ export interface ApiUser extends ApiProfileCard {
 /** A profile as listed for admins, with the size of its personal library. */
 export interface ApiAdminUser extends ApiUser {
   pattern_count: number;
+  /** Linked to an account of the OpenID Connect provider (issue #94). */
+  oidc_linked: boolean;
 }
 
 export interface ApiAuthStatus {
   setup_required: boolean;
   user: ApiUser | null;
+  /** Name of the OpenID Connect provider; null if none is configured. */
+  oidc_name: string | null;
 }
 
 export interface ApiProfileFields {
@@ -755,6 +759,10 @@ export function fetchProfiles(signal?: AbortSignal): Promise<ApiProfileCard[]> {
 export function login(userId: string, password: string): Promise<ApiUser> {
   return postJson<ApiUser>("/auth/login", { user_id: userId, password });
 }
+
+/** A page to visit, not an API call: the server sends the browser on to the
+ * OpenID Connect provider, which sends it back logged in (issue #94). */
+export const OIDC_LOGIN_URL = "/api/auth/oidc/login";
 
 export function logout(): Promise<void> {
   return requestNoContent("/auth/logout", { method: "POST" });
@@ -791,6 +799,11 @@ export function updateUser(
 
 export function deleteUser(userId: string): Promise<void> {
   return deleteRequest(`/users/${userId}`);
+}
+
+/** Forgets the profile's OpenID Connect account; logs its devices out. */
+export function unlinkUser(userId: string): Promise<ApiAdminUser> {
+  return request<ApiAdminUser>(`/users/${userId}/oidc`, { method: "DELETE" });
 }
 
 // --- Shared library (Lot 11, issue #78) ------------------------------------

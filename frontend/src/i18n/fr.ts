@@ -280,6 +280,7 @@ export const fr = {
   "auth.who.title": "Qui brode ?",
   "auth.who.password": "Mot de passe de {name}",
   "auth.who.submit": "Entrer",
+  "auth.oidc.submit": "Se connecter avec {name}",
   "auth.setup.title": "Bienvenue",
   "auth.setup.intro":
     "Créez le premier profil de cette instance : il sera administrateur et pourra ensuite ajouter les autres. Les motifs déjà présents sur ce serveur lui seront attribués.",
@@ -322,6 +323,11 @@ export const fr = {
   "profiles.patternCount": "{count} motif(s)",
   "profiles.edit": "Modifier",
   "profiles.editLabel": "Modifier le profil de {name}",
+  "profiles.linked": "compte OpenID relié",
+  "profiles.unlink": "Dissocier",
+  "profiles.unlinkLabel": "Dissocier le profil de {name} de son compte OpenID",
+  "profiles.unlinkConfirm":
+    "Dissocier le profil de {name} de son compte OpenID ? Ses appareils seront déconnectés. À la prochaine connexion OpenID, le compte qui a la même adresse e-mail sera relié.",
   "profiles.delete": "Supprimer",
   "profiles.deleteLabel": "Supprimer le profil de {name}",
   "profiles.deleteConfirm":
@@ -476,6 +482,19 @@ export const fr = {
     "Impossible : il doit toujours rester au moins un administrateur. Nommez d'abord un autre administrateur.",
   "error.current_password_wrong": "Le mot de passe actuel est incorrect.",
   "error.user_not_found": "Profil introuvable.",
+  "error.oidc_not_configured": "La connexion OpenID n'est pas configurée sur cette instance.",
+  "error.oidc_unreachable":
+    "Le service de connexion ne répond pas, ou son adresse est mal configurée. Utilisez votre mot de passe.",
+  "error.oidc_failed": "La connexion a échoué. Réessayez, ou utilisez votre mot de passe.",
+  "error.oidc_expired":
+    "Cette connexion a expiré, ou a commencé dans un autre navigateur. Réessayez.",
+  "error.oidc_denied": "Connexion annulée.",
+  "error.oidc_email_unverified":
+    "L'adresse e-mail de ce compte n'est pas vérifiée : impossible de savoir quel profil ouvrir.",
+  "error.oidc_unknown_account":
+    "Aucun profil n'a l'adresse e-mail de ce compte. Demandez à un administrateur de l'ajouter.",
+  "error.oidc_already_linked":
+    "Le profil qui a cette adresse e-mail est déjà relié à un autre compte. Un administrateur peut le dissocier.",
   "error.dmc_code_invalid": "Code DMC invalide : lettres et chiffres seulement.",
   "error.dmc_shade_not_found": "Cette couleur n'est plus dans la table.",
   "error.shared_pattern_not_found": "Motif partagé introuvable.",
