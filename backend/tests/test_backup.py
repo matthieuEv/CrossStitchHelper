@@ -52,7 +52,7 @@ def test_export_backup_empty_by_default(client: TestClient) -> None:
     assert ".json" in response.headers["content-disposition"]
     body = response.json()
     assert body["format"] == "csh-backup"
-    assert body["format_version"] == 4
+    assert body["format_version"] == 5
     # Lot 10: the profiles travel with the backup — here only the admin
     # created by the `client` fixture.
     [admin] = body["users"]
@@ -235,7 +235,7 @@ def test_restore_rejects_unsupported_format_version(seeded_client: TestClient) -
     assert response.status_code == 400
     detail = response.json()["detail"]
     assert detail["code"] == "backup_unsupported_version"
-    assert detail["params"] == {"got": 99, "expected": 4}
+    assert detail["params"] == {"got": 99, "expected": 5}
 
 
 def test_auto_backup_setting_defaults_enabled_and_is_toggleable(client: TestClient) -> None:

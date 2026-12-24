@@ -354,6 +354,24 @@ class Recipe(Base):
         return f"Recipe(id={self.id!r}, label={self.label!r}, fingerprint={self.fingerprint[:8]!r})"
 
 
+class DmcShade(Base):
+    """A DMC shade an admin added to the built-in chart, or a built-in one
+    they renamed or recoloured (issue #99).
+
+    The built-in chart (`app/dmc_catalog.py`) stays read-only code: a row here
+    adds to it or takes precedence over the entry of the same ``code``, and
+    deleting the row brings that entry back. Shared by the whole instance —
+    thread data, not anyone's pattern — but never sent to a paired one.
+    ``code`` is stored in lower case, like the built-in chart's.
+    """
+
+    __tablename__ = "dmc_shades"
+
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    rgb_hex: Mapped[str] = mapped_column(String(7), nullable=False)
+
+
 class ImportJob(Base):
     """The state of an import in progress (wizard, Lot 2 — specification §6.2,
     §9).

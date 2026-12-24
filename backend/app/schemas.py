@@ -5,7 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+# A DMC code as stored in the chart (`app/dmc_catalog.py`): "310", "ecru",
+# "b5200", "e3821"… Letters and digits only, lower case.
+DMC_CODE_PATTERN = r"^[a-z0-9]{1,16}$"
+RGB_HEX_PATTERN = r"^#[0-9a-fA-F]{6}$"
 
 
 class ApiErrorDetail(BaseModel):
@@ -715,6 +720,12 @@ class BackupSharedRequest(BaseModel):
     resolved_at: datetime | None = None
 
 
+class BackupDmcShade(BaseModel):
+    code: str = Field(pattern=DMC_CODE_PATTERN)
+    name: str = Field(min_length=1, max_length=100)
+    rgb_hex: str = Field(pattern=RGB_HEX_PATTERN)
+
+
 class BackupDocument(BaseModel):
     """The exported/restored document as a whole.
 
@@ -724,15 +735,17 @@ class BackupDocument(BaseModel):
 
     ``users`` is ``None`` in a version 1 document (made before profiles,
     Lot 10): restoring one keeps the instance's profiles and hands every
-    pattern to the admin who restores it."""
+    pattern to the admin who restores it. ``dmc_shades`` is likewise ``None``
+    before version 5 (issue #99): the instance keeps its own."""
 
     format: Literal["csh-backup"] = "csh-backup"
-    format_version: int = 3
+    format_version: int = 5
     generated_at: datetime
     users: list[BackupUser] | None = None
     patterns: list[BackupPattern] = Field(default_factory=list)
     recipes: list[BackupRecipe] = Field(default_factory=list)
     shared_requests: list[BackupSharedRequest] = Field(default_factory=list)
+    dmc_shades: list[BackupDmcShade] | None = None
 
 
 class BackupRestoreSummary(BaseModel):
@@ -754,6 +767,19 @@ class ThreadShadeOut(BaseModel):
     code: str
     name: str
     rgb_hex: str
+    source: Literal["builtin", "added", "changed"] = Field(
+        default="builtin",
+        description="`added` by an admin, or a built-in shade they `changed` (issue #99).",
+    )
+
+
+class DmcShadeUpdate(BaseModel):
+    """An admin adding a shade to the DMC chart, or changing one (issue #99)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)
+    rgb_hex: str = Field(pattern=RGB_HEX_PATTERN)
 
 
 # --- Profiles (Lot 10, issue #77) -------------------------------------------
