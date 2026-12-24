@@ -20,6 +20,9 @@ with them (Lot 11b), are never in a backup: they belong to that instance and
 are pulled again from it after a restore (`_after_restore`). The pairings
 themselves stay as they are — a restore is about this instance's data.
 
+Format version 5 (issue #99) adds the DMC shades the admins added or changed.
+A document from before it leaves the instance's own in place.
+
 Format version 4 (issue #83) stores 1/4 stitches as a list of cells with a
 corner (`quarter_json`) and adds 3/4 stitches. An older document's 1/4
 layer is read as top-left items — where they were always drawn — with their
@@ -61,6 +64,7 @@ from app.codec import (
 from app.instance import next_seq
 from app.labels import labels_from_json, labels_to_json
 from app.models import (
+    DmcShade,
     Grid,
     PaletteEntry,
     Pattern,
@@ -73,6 +77,7 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    BackupDmcShade,
     BackupDocument,
     BackupGrid,
     BackupPaletteEntry,
@@ -86,8 +91,8 @@ from app.schemas import (
 )
 
 FORMAT: Literal["csh-backup"] = "csh-backup"
-FORMAT_VERSION = 4
-SUPPORTED_VERSIONS = (1, 2, 3, 4)
+FORMAT_VERSION = 5
+SUPPORTED_VERSIONS = (1, 2, 3, 4, 5)
 
 
 class BackupFormatError(ValueError):
@@ -145,6 +150,10 @@ def build_backup(session: Session) -> BackupDocument:
         ],
         recipes=[_dump_recipe(recipe) for recipe in recipes],
         shared_requests=[_dump_request(request) for request in requests],
+        dmc_shades=[
+            BackupDmcShade(code=shade.code, name=shade.name, rgb_hex=shade.rgb_hex)
+            for shade in session.execute(select(DmcShade).order_by(DmcShade.code)).scalars()
+        ],
     )
 
 
@@ -543,6 +552,11 @@ def restore_backup(
                 usage_count=recipe_data.usage_count,
             )
         )
+
+    if document.dmc_shades is not None:
+        session.execute(delete(DmcShade))
+        for shade in document.dmc_shades:
+            session.add(DmcShade(code=shade.code, name=shade.name, rgb_hex=shade.rgb_hex))
 
     _after_restore(session, shared_before)
     session.commit()
