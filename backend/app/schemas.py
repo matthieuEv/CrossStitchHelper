@@ -700,6 +700,10 @@ class BackupUser(BaseModel):
     last_name: str
     role: Literal["admin", "user"]
     password_hash: str
+    # OpenID Connect account it is linked to (issue #94); absent from the
+    # backups made before that.
+    oidc_issuer: str | None = Field(default=None, max_length=255)
+    oidc_subject: str | None = Field(default=None, max_length=255)
     created_at: datetime
     updated_at: datetime
 
@@ -784,9 +788,10 @@ class DmcShadeUpdate(BaseModel):
 
 # --- Profiles (Lot 10, issue #77) -------------------------------------------
 
-# Deliberately loose: an address is only a contact detail and a future OpenID
-# Connect link (no email is ever sent), so anything with one `@` will do —
-# no extra dependency (`email-validator`) for a stricter check nobody needs.
+# Deliberately loose: an address is only a contact detail and what a first
+# OpenID Connect login is matched on (no email is ever sent), so anything with
+# one `@` will do — no extra dependency (`email-validator`) for a stricter
+# check nobody needs.
 _EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+$"
 Role = Literal["admin", "user"]
 
@@ -836,11 +841,16 @@ class AdminUserOut(UserOut):
     profile)."""
 
     pattern_count: int
+    oidc_linked: bool = Field(description="Linked to an OpenID Connect account (issue #94).")
 
 
 class AuthStatus(BaseModel):
     setup_required: bool = Field(description="True while the instance has no profile at all.")
     user: UserOut | None = None
+    oidc_name: str | None = Field(
+        default=None,
+        description="Name of the OpenID Connect provider; null if none is configured.",
+    )
 
 
 class MeUpdate(BaseModel):

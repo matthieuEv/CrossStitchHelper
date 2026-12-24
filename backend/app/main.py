@@ -37,6 +37,7 @@ from app.config import get_settings
 from app.db import get_session_factory
 from app.federation import run_federation_loop
 from app.instance import ensure_instance_id
+from app.oidc import warn_if_half_configured
 from app.schema import ensure_schema
 
 logger = logging.getLogger(__name__)
@@ -56,6 +57,7 @@ _NEVER_CACHED = frozenset(
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     settings.ensure_directories()
+    warn_if_half_configured()
     if settings.ensure_schema_on_startup:
         ensure_schema()
     with get_session_factory()() as session:

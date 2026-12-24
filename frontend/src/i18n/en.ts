@@ -272,6 +272,7 @@ export const en: Record<TranslationKey, string> = {
   "auth.who.title": "Who's stitching?",
   "auth.who.password": "{name}'s password",
   "auth.who.submit": "Enter",
+  "auth.oidc.submit": "Log in with {name}",
   "auth.setup.title": "Welcome",
   "auth.setup.intro":
     "Create this instance's first profile: it will be an administrator and can then add the others. Any patterns already on this server will be given to it.",
@@ -313,6 +314,11 @@ export const en: Record<TranslationKey, string> = {
   "profiles.patternCount": "{count} pattern(s)",
   "profiles.edit": "Edit",
   "profiles.editLabel": "Edit {name}'s profile",
+  "profiles.linked": "OpenID account linked",
+  "profiles.unlink": "Unlink",
+  "profiles.unlinkLabel": "Unlink {name}'s profile from its OpenID account",
+  "profiles.unlinkConfirm":
+    "Unlink {name}'s profile from its OpenID account? Its devices will be logged out. At the next OpenID login, the account with the same email address will be linked.",
   "profiles.delete": "Delete",
   "profiles.deleteLabel": "Delete {name}'s profile",
   "profiles.deleteConfirm":
@@ -469,6 +475,18 @@ export const en: Record<TranslationKey, string> = {
     "Not possible: there must always be at least one administrator. Make someone else an administrator first.",
   "error.current_password_wrong": "The current password is wrong.",
   "error.user_not_found": "Profile not found.",
+  "error.oidc_not_configured": "OpenID login is not configured on this instance.",
+  "error.oidc_unreachable":
+    "The login service does not answer, or its address is misconfigured. Use your password.",
+  "error.oidc_failed": "The login failed. Try again, or use your password.",
+  "error.oidc_expired": "This login has expired, or started in another browser. Try again.",
+  "error.oidc_denied": "Login cancelled.",
+  "error.oidc_email_unverified":
+    "This account's email address is not verified: there is no telling which profile to open.",
+  "error.oidc_unknown_account":
+    "No profile has this account's email address. Ask an administrator to add you.",
+  "error.oidc_already_linked":
+    "The profile with this email address is already linked to another account. An administrator can unlink it.",
   "error.dmc_code_invalid": "Invalid DMC code: letters and digits only.",
   "error.dmc_shade_not_found": "This colour is no longer in the table.",
   "error.shared_pattern_not_found": "Shared pattern not found.",

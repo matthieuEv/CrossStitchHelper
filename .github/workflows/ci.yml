@@ -72,7 +72,15 @@ jobs:
           # instance-to-instance e2e (Lot 11b) links them (`csh` is reached by
           # the second one's server as http://csh:8000).
           docker network create csh-net
-          docker run -d --name csh --network csh-net -p 8000:8000 crossstitchhelper:ci
+          # Its OpenID Connect provider (issue #94) is run by the e2e test
+          # itself, on the runner (E2E_OIDC_PORT below).
+          docker run -d --name csh --network csh-net -p 8000:8000 \
+            --add-host host.docker.internal:host-gateway \
+            -e CSH_OIDC_ISSUER=http://host.docker.internal:9400 \
+            -e CSH_OIDC_CLIENT_ID=csh-e2e \
+            -e CSH_OIDC_CLIENT_SECRET=csh-e2e-test-only \
+            -e CSH_OIDC_NAME=Maison \
+            crossstitchhelper:ci
           docker run -d --name csh-peer --network csh-net -p 8001:8000 crossstitchhelper:ci
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8000/api/health > /tmp/health.json \
@@ -106,6 +114,7 @@ jobs:
         env:
           E2E_PEER_URL: http://127.0.0.1:8001
           E2E_HOST_INTERNAL_URL: http://csh:8000
+          E2E_OIDC_PORT: "9400"
         run: npm run test:e2e
       - name: e2e report
         if: failure()

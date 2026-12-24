@@ -25,7 +25,14 @@ export function AuthGate() {
     case "setup":
       return <SetupScreen />;
     case "login":
-      return <LoginScreen profiles={state.profiles} preferredId={state.preferredId} />;
+      return (
+        <LoginScreen
+          profiles={state.profiles}
+          preferredId={state.preferredId}
+          oidcName={state.oidcName}
+          errorCode={state.errorCode}
+        />
+      );
     case "unreachable":
       return (
         <main className="auth-screen">

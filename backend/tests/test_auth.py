@@ -50,6 +50,7 @@ def test_status_before_setup_requires_setup_and_protects_the_api(
     assert anonymous_client.get("/api/auth/status").json() == {
         "setup_required": True,
         "user": None,
+        "oidc_name": None,
     }
     response = anonymous_client.get("/api/patterns")
     assert response.status_code == 401

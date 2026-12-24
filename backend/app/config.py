@@ -15,6 +15,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -78,6 +79,23 @@ class Settings(BaseSettings):
     federation_sync_interval_s: float = 900.0
     """Seconds between two pulls: a copy hears about a replaced original
     within this delay at worst — at once when someone opens the shared tab."""
+
+    public_url: str = ""
+    """Address people open the instance at (``https://stitch.example.com``),
+    used to come back from the OpenID Connect provider. Only needed behind a
+    reverse proxy that does not pass the original ``Host`` on: otherwise it
+    is the address of the request."""
+
+    oidc_issuer: str = ""
+    """OpenID Connect login (issue #94, `app/oidc.py`): off unless the
+    issuer, the client id and the client secret are all set. Empty strings
+    count as unset (``${VAR:-}`` in ``docker-compose.yml``)."""
+
+    oidc_client_id: str = ""
+    oidc_client_secret: SecretStr = SecretStr("")
+
+    oidc_name: str = ""
+    """What the login button calls the provider ("Log in with …")."""
 
     @property
     def database_path(self) -> Path:

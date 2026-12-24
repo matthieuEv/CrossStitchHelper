@@ -111,6 +111,35 @@ docker exec crossstitchhelper python -m app.cli reset-password someone@example.c
 `reset-password` prints a new password to log in with (change it right after
 from Settings → My account) and logs that profile out of every device.
 
+### Logging in with OpenID Connect
+
+Optional. If you run a login service (Authentik, Keycloak, Authelia…) or use
+one that speaks OpenID Connect, people can log in with it instead of typing
+their profile's password. Register CrossStitchHelper there as a confidential
+web application, with this redirect address:
+
+```
+https://your-instance.example.com/api/auth/oidc/callback
+```
+
+then set in `docker-compose.yml`:
+
+| Variable | |
+|---|---|
+| `CSH_OIDC_ISSUER` | The provider's address, the part before `/.well-known/openid-configuration` |
+| `CSH_OIDC_CLIENT_ID` | Given by the provider |
+| `CSH_OIDC_CLIENT_SECRET` | Given by the provider |
+| `CSH_OIDC_NAME` | Optional: what the button says, "Log in with …" |
+| `CSH_PUBLIC_URL` | Optional: the address people open the instance at. Only if the provider complains about the redirect address, because your reverse proxy does not pass the original `Host` on |
+
+- An administrator still creates the profiles. The first time someone logs in,
+  the profile with the same email address is linked — if the provider says
+  that address is **verified** (`email_verified`; some providers need a setting
+  for it).
+- Passwords keep working, for the day the provider does not.
+- The provider must sign its tokens with a key pair (RS256, ES256…; in
+  Authentik, pick a signing key), not with the client secret (HS256).
+
 ### Linking two instances
 
 Two households, each with their own instance, can share one shared library

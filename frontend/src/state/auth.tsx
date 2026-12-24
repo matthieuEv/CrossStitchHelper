@@ -29,6 +29,7 @@ import {
   setUnauthorizedListener,
   setupFirstAdmin,
   syncProgress,
+  type ApiAuthStatus,
   type ApiProfileCard,
   type ApiProfileFields,
   type ApiUser,
@@ -42,12 +43,35 @@ import {
 
 const LAST_PROFILE_KEY = "csh.lastProfile";
 
+/** Why the OpenID Connect login the browser is coming back from failed
+ * (`/?login_error=…`, `backend/app/api/auth.py`), taken out of the address so
+ * that a reload does not show it again. */
+function takeLoginError(): string | null {
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get("login_error");
+  if (code === null) return null;
+  url.searchParams.delete("login_error");
+  window.history.replaceState(null, "", url.pathname + url.search);
+  return code;
+}
+
+// Read once, when the page loads: an effect would run twice in development.
+const LOGIN_ERROR = takeLoginError();
+
 export type AuthState =
   | { kind: "loading" }
   /** First launch: the instance has no profile yet. */
   | { kind: "setup" }
-  /** "Who's stitching?": `preferredId` is the profile last used here. */
-  | { kind: "login"; profiles: ApiProfileCard[]; preferredId: string | null }
+  /** "Who's stitching?": `preferredId` is the profile last used here,
+   * `oidcName` the OpenID Connect provider if there is one, `errorCode` why
+   * the login through it just failed (issue #94). */
+  | {
+      kind: "login";
+      profiles: ApiProfileCard[];
+      preferredId: string | null;
+      oidcName: string | null;
+      errorCode: string | null;
+    }
   /** No server, and no profile ever used on this device. */
   | { kind: "unreachable" }
   | { kind: "ready"; user: ApiUser; offline: boolean };
@@ -114,10 +138,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!offline && user.role === "admin") void drainLegacyOfflineDatabase(sendQueuedOps);
   }, []);
 
-  const showLogin = useCallback(async () => {
+  const showLogin = useCallback(async (known?: ApiAuthStatus) => {
     try {
-      const profiles = await fetchProfiles();
-      setState({ kind: "login", profiles, preferredId: readLastProfile()?.id ?? null });
+      const [status, profiles] = await Promise.all([known ?? fetchAuthStatus(), fetchProfiles()]);
+      setState({
+        kind: "login",
+        profiles,
+        preferredId: readLastProfile()?.id ?? null,
+        oidcName: status.oidc_name,
+        errorCode: known === undefined ? null : LOGIN_ERROR,
+      });
     } catch {
       setState({ kind: "unreachable" });
     }
@@ -129,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const status = await fetchAuthStatus();
       if (status.setup_required) setState({ kind: "setup" });
       else if (status.user !== null) enter(status.user, false);
-      else await showLogin();
+      else await showLogin(status);
     } catch {
       // No server: carry on offline as the profile last used on this
       // device, from its own offline cache — tracking must not depend on

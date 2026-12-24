@@ -165,6 +165,8 @@ def _dump_user(user: User) -> BackupUser:
         last_name=user.last_name,
         role="admin" if user.role == "admin" else "user",
         password_hash=user.password_hash,
+        oidc_issuer=user.oidc_issuer,
+        oidc_subject=user.oidc_subject,
         created_at=user.created_at,
         updated_at=user.updated_at,
     )
@@ -589,6 +591,8 @@ def _replace_users(session: Session, users: list[BackupUser]) -> None:
         user.last_name = data.last_name
         user.role = data.role
         user.password_hash = data.password_hash
+        user.oidc_issuer = data.oidc_issuer
+        user.oidc_subject = data.oidc_subject
         user.created_at = data.created_at
         user.updated_at = data.updated_at
     session.flush()
