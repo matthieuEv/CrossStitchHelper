@@ -38,6 +38,12 @@ Without `PLAYWRIGHT_BASE_URL`, the default target is `http://127.0.0.1:8000`
 (the Docker image, which serves the API and the built frontend on the same
 port — see `.github/workflows/ci.yml`).
 
+Some specs need more than one fresh instance, and are skipped without it:
+`issue-78-federation.spec.ts` a second instance (`E2E_PEER_URL`,
+`E2E_HOST_INTERNAL_URL`), `issue-94-openid-login.spec.ts` an instance started
+with `CSH_OIDC_*` and a free port for its test provider (`E2E_OIDC_PORT`) —
+`.github/workflows/ci.yml` shows both.
+
 ## Writing a new test
 
 - One file per lot (`lotN-*.spec.ts`), named after what it validates.
