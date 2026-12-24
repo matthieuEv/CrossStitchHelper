@@ -26,6 +26,7 @@
 
 - Show, for each cell, the colour code (DMC by default) and its symbol.
 - Provide a complete legend of the pattern: all colours used, their name, their code.
+- Suggest DMC codes with their name and colour when filling in a palette. The built-in table is partial: an administrator adds the missing shades, or renames existing ones, for everyone on the instance.
 - Handle the common special stitches: full stitch, half stitch, quarter and three-quarter stitches (each in its own corner of the cell, several in one cell), backstitch, French knot.
 
 ### Provide statistics
