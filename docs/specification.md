@@ -401,6 +401,7 @@ This library stays strictly local. Community sharing had been considered as an o
 | GET | `/api/patterns/{id}/stats` | Computed statistics |
 | GET | `/api/patterns/{id}/export` | `.cshp` export |
 | GET/POST/DELETE | `/api/recipes` | Recipe library (shared by all profiles; deleting: admins only) |
+| GET | `/api/threads/dmc` | DMC colour chart (code, name, approximate colour) — fills in a palette entry from a typed code in the import wizard |
 | GET | `/api/auth/status` | Whether the instance still needs its first admin, and the logged-in profile |
 | POST | `/api/auth/setup` | First launch: create the first admin (only while no profile exists) |
 | GET | `/api/auth/profiles` | Login screen: first name, initials and avatar colour of each profile |
